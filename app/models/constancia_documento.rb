@@ -9,10 +9,10 @@ class ConstanciaDocumento < ApplicationRecord
 
   filterrific(
     available_filters: [
-      :search_query,
-      :unidad_academica,
-      :numero_relacion,
-      :carrera
+    :search_query, 
+    :unidad_academica,
+    :numero_relacion,
+    :carrera
     ],
   )
 
@@ -28,32 +28,27 @@ class ConstanciaDocumento < ApplicationRecord
       self.constancia_emitida = false if self.constancia_emitida.nil?
   end
 
-  scope :search_query, lambda { |query|
+ scope :search_query, lambda { |query|
+  # Si no hay consulta, no filtra
+  return nil if query.blank?
 
-    # Filtra a los usuarios por nombre o apellido paterno
-    return nil  if query.blank?
+  # Dividir la consulta en palabras y pasar a minúsculas
+  terms = query.to_s.downcase.split(/\s+/)
 
-    # Condiciones del query divididas en palabras separadas y en minúsculas
-    terms = query.to_s.downcase.split(/\s+/)
+  # Reemplaza "*" por "%" para comodines y limpia duplicados
+  terms = terms.map { |e| (e.gsub('*', '%') + '%').gsub(/%+/, '%') }
 
-    # Reemplaza "*" con "%" para búsquedas con comodin,
-    # liga '%', quita los '%' duplicados
-    terms = terms.map { |e|
-      (e.gsub('*', '%') + '%').gsub(/%+/, '%')
-    }
+  # Cada palabra genera condiciones sobre boleta, apellido_paterno y apellido_materno
+  where(
+    terms.map do |term|
+      "(LOWER(constancia_documentos.boleta) LIKE :term OR 
+        LOWER(constancia_documentos.apellido_paterno) LIKE :term OR 
+        LOWER(constancia_documentos.apellido_materno) LIKE :term)"
+    end.join(' AND '),
+    *terms.map { |term| { term: term } }
+  )
+}
 
-    # Configura el numero de condiciones OR proporcionados (provision)
-    # como argumentos de interpolaciOn. Ajustar si se cambian el
-    # número de condiciones OR.
-    num_or_conds = 1
-
-    where(
-      terms.map { |term|
-        "(constancia_documentos.boleta LIKE ?)"
-      }.join(' AND '),
-      *terms.map { |e| [e] * num_or_conds }.flatten
-    )
-  }
   # Se agrega scope para filtrar por unidad académica
 scope :unidad_academica, ->(unidad_academica) { where(unidad_academica: [*unidad_academica]) }
 
@@ -62,6 +57,7 @@ scope :numero_relacion, ->(numero_relacion) { where(numero_relacion: [*numero_re
 
 # Se agrega scope para filtrar por carrera (programa académico)
 scope :carrera, ->(carrera) { where(programa_academico: [*carrera]) }
+
 
   def to_param
     uuid

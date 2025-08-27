@@ -1127,7 +1127,12 @@ class ConstanciaDocumentosController < ApplicationController
       ) || return
     end
 
-    @filterrific_params = params.fetch(:filterrific, {}).permit(:search_query, :unidad_academica, :numero_relacion, :carrera)
+    @filterrific_params = params.fetch(:filterrific, {}).permit(
+  :search_query, 
+  :unidad_academica,
+  :numero_relacion,
+  :carrera
+)
 
     @constancia_documentos = @filterrific.find.page(params[:pagina])
 

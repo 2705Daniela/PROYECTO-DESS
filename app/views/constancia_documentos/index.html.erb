@@ -27,12 +27,15 @@
   
   <br>
 
-  <div class="row">
+   <div class="row">
     <div class="col-md-4">
-      <%= f.label :search_query, 'Boleta' %>
-      <%= f.text_field :search_query, class: 'filterrific-periodically-observed form-control col-md-7' %>
+      <%= f.label :search_query, 'Boleta o Apellidos' %>
+      <%= f.text_field(
+        :search_query,
+        class: 'filterrific-periodically-observed form-control col-md-7'
+      ) %>
     </div>
-
+  
     <% if user_signed_in? && 
           (current_user.role.nombre == 'Dirección' || 
            current_user.role.nombre == 'Administrador' || 
@@ -70,7 +73,6 @@
 
 <script>
 document.addEventListener("turbolinks:load", function() {
-  // Funcionalidad del formulario
   var form = document.querySelector('#filterrific_form');
   if (form) {
     form.querySelectorAll('select').forEach(function(select) {
