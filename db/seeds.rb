@@ -21,7 +21,7 @@ csv.each do |row|
     prestatario: row['PRESTATARIO'],
     constancia_emitida: row['EMITIDA'] || false,
     folio: "Lic. Beatriz Rangel Romo",
-    user_id: 1   # ID del administrador
+    user_id: 1   
   )
 
   if t.save

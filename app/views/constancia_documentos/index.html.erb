@@ -20,9 +20,12 @@
     <div class="col-md-12" align="right">
   <br><br><br>
   <% if policy(@constancia_documentos).new? %>
-    <%= link_to 'Crear nueva constancia', new_constancia_documento_path, class: 'btn btn-primary' %> 
-    <%= link_to 'Cargar Archivo', cargar_archivo_constancia_documentos_path, class: 'btn btn-success', style: 'margin-left: 10px;' %>
-  <% end %>
+  <%= link_to 'Crear nueva constancia', new_constancia_documento_path, class: 'btn btn-primary' %> 
+<% end %>
+
+<% if user_signed_in? && current_user.role.nombre == 'Administrador' %>
+  <%= link_to 'Cargar Archivo', cargar_archivo_constancia_documentos_path, class: 'btn btn-success', style: 'margin-left: 10px;' %>
+<% end %>
 </div>
   
   <br>
@@ -66,7 +69,9 @@
  <div class="row mt-3">
   <div class="col-md-12">
     <%= link_to 'Quitar filtros', reset_filterrific_url, class: 'btn btn-primary' %>
-    <%= button_tag 'Exportar CSV', id: 'exportar_csv', type: 'button', class: 'btn btn-info', style: 'margin-left: 10px;' %>
+    <% if user_signed_in? && current_user.role.nombre == 'Administrador' %>
+  <%= button_tag 'Exportar CSV', id: 'exportar_csv', type: 'button', class: 'btn btn-info', style: 'margin-left: 10px;' %>
+<% end %>
   </div>
 </div>
 <% end %>
